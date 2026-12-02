@@ -186116,6 +186116,8 @@ loc_47B7F3:
 	esi = (int32_t)(uintptr_t)(esp+0x10); //lea
 	esp -= 4; _sub_46FDA0(); esp += 4; //call
 loc_47B849:
+	if (nfsCockpitActive && nfsDashData && to32i(dword_511FD4) == 0 && to32i(dword_5128C8) == 0)
+		goto loc_47B883; // NFSIISE: cockpit view - the dashboard draws its own mirror frame
 	cmp(to32i(dword_512054), (int32_t)0);
 	if (jz())
 		goto loc_47B883;
