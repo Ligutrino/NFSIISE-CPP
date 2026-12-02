@@ -125160,6 +125160,12 @@ Fn(void) Game::_sub_44EB20()
 	movsd();
 	movsd();
 	movsd();
+	if (nfsCockpitView && byte_4D5C7C[eax * 0x110] == 0)
+	{
+		/* NFSIISE: cockpit view - eye position from the software-rendered version (driver's head) */
+		to32i(esp+4) = 0x4CCC; // height: 0.3 * car height
+		to32i(esp+8) = 0x8000; // 0.5 forward
+	}
 	esi = eax; //mov
 	shl(esi, (int32_t)4);
 	add(esi, eax);
@@ -254178,3 +254184,5 @@ void *binaryGameVersion = (void *)&_data.binaryGameVersion;
 #undef dword_5128C8
 void *nfsCameraView = (void *)&_data.byte_4D5C7C; // camera view of player 1 (0 = cockpit)
 void *nfsLookBack = (void *)&_bss.dword_5128C8; // look behind flag of player 1
+#undef dword_4D5C74
+void *nfsCameraCar = (void *)&_data.dword_4D5C74; // car of player 1 (steering +0x2E4, RPM +0x2F0, speed +0x2B8)
