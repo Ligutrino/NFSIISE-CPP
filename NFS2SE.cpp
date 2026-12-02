@@ -31,12 +31,13 @@ using namespace std;
 #endif
 
 #ifdef NFS_GUEST_ARENA
-	#define NFS_ARENA_BASE   0x10000000u
-	#define NFS_ARENA_SIZE   0x40000000u
+	/* Preferred address, the real one is chosen at run time (see GuestMemory.c) */
+	#define NFS_ARENA_PREFERRED_BASE 0x10000000u
 	#define NFS_FN_BASE      0x01000000u
 	#define NFS_PAGE_ALIGN(x) (((uintptr_t)(x) + 0xFFFFu) & ~(uintptr_t)0xFFFFu)
 
-	extern "C" int nfs_guest_arena_init(uintptr_t base, uintptr_t size, uintptr_t heapOffset);
+	extern "C" uintptr_t nfs_guest_arena_reserve(uintptr_t preferredBase);
+	extern "C" int nfs_guest_arena_init(uintptr_t heapOffset);
 	extern "C" void *nfs_guest_malloc(size_t size);
 	extern "C" void nfs_guest_free(void *ptr);
 	extern "C" void nfsCallFn(void *game, uint32_t fnId);
@@ -47,6 +48,9 @@ using namespace std;
 	#define GFN(x) ((gptr_t)(NFS_FN_BASE + FNIDX_##x))
 	#define GNULL 0u
 	#define FN(x) ((int32_t)(NFS_FN_BASE + FNIDX_##x))
+	/* Initialized before the game data initializer below (same translation unit, definition order) */
+	static const uintptr_t nfsArenaBase = nfs_guest_arena_reserve(NFS_ARENA_PREFERRED_BASE);
+	#define NFS_ARENA_BASE nfsArenaBase
 	#define NFS_BSS_ADDR NFS_ARENA_BASE
 #else
 	typedef void *gptr_t;
@@ -254001,9 +254005,9 @@ static struct NfsGuestMemoryInit
 {
 	NfsGuestMemoryInit()
 	{
-		if (!nfs_guest_arena_init(NFS_ARENA_BASE, NFS_ARENA_SIZE, NFS_HEAP_OFFSET))
-			abort();
-		memcpy(&_data, &_data_init, sizeof(NfsData));
+		/* On failure "main()" shows an error before the game starts */
+		if (nfs_guest_arena_init(NFS_HEAP_OFFSET))
+			memcpy(&_data, &_data_init, sizeof(NfsData));
 	}
 } nfsGuestMemoryInit;
 
