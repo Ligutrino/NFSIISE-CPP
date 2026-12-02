@@ -1011,6 +1011,16 @@ uint32_t nfsDashData = 0;
 int32_t nfsDashCar = -1;
 int32_t nfsCockpitActive = 0; // cockpit camera in use for player 1 (not paused, not crashed, ...)
 
+/* NFSIISE: the game's text edit loops (player name, ...) tell the wrapper when the player
+ * types, so it can show the system keyboard on Android. */
+extern "C" void nfsTextInputBegin(void);
+extern "C" void nfsTextInputEnd(void);
+struct NfsTextInputScope
+{
+	NfsTextInputScope() { nfsTextInputBegin(); }
+	~NfsTextInputScope() { nfsTextInputEnd(); }
+};
+
 struct Game : public Application
 {
 	Fn(void) _sub_401080();
@@ -24848,6 +24858,7 @@ loc_401F1F:
 }
 Fn(void) Game::_sub_401F40()
 {
+	NfsTextInputScope textInput; // NFSIISE: text edit loop
 	push32(esi);
 	push32(edi);
 	push32(ebp);
@@ -25282,6 +25293,7 @@ Fn(void) Game::_sub_4023D0()
 }
 Fn(void) Game::_sub_402460()
 {
+	NfsTextInputScope textInput; // NFSIISE: text edit loop
 	push32(esi);
 	push32(edi);
 	push32(ebp);
