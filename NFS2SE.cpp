@@ -254184,5 +254184,9 @@ void *binaryGameVersion = (void *)&_data.binaryGameVersion;
 #undef dword_5128C8
 void *nfsCameraView = (void *)&_data.byte_4D5C7C; // camera view of player 1 (0 = cockpit)
 void *nfsLookBack = (void *)&_bss.dword_5128C8; // look behind flag of player 1
-#undef dword_4D5C74
-void *nfsCameraCar = (void *)&_data.dword_4D5C74; // car of player 1 (steering +0x2E4, RPM +0x2F0, speed +0x2B8)
+#undef dword_512030
+#undef dword_51203C
+#undef dword_512060
+void *nfsHudRpm = (void *)&_bss.dword_512030; // RPM shown by the HUD (player 1)
+void *nfsHudSpeed = (void *)&_bss.dword_51203C; // speed shown by the HUD (m/s, 16.16 fixed point)
+void *nfsHudSteering = (void *)&_bss.dword_512060; // steering angle
