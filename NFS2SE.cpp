@@ -186132,6 +186132,8 @@ loc_47B849:
 	esi = (int32_t)(uintptr_t)(esp+0x10); //lea
 	esp -= 4; _sub_46FDA0(); esp += 4; //call
 loc_47B883:
+	if (nfsCockpitView && nfsDashData && to32i(dword_511FD4) == 0 && byte_4D5C7C[0] == 0 && to32i(dword_5128C8) == 0)
+		ecx = 0; // NFSIISE: cockpit view - the dashboard replaces the HUD (as in the software-rendered version)
 	test(ecx, ecx);
 	if (jz())
 		goto loc_47B90F;
