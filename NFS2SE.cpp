@@ -1004,6 +1004,7 @@ struct Application : public CPU
 int32_t nfsCockpitView = 0;
 uint32_t nfsDashData = 0;
 int32_t nfsDashCar = -1;
+int32_t nfsCockpitActive = 0; // cockpit camera in use for player 1 (not paused, not crashed, ...)
 
 struct Game : public Application
 {
@@ -122442,6 +122443,8 @@ Fn(void) Game::_sub_44CB04()
 		goto loc_44CBD3;
 	xor_(ebx, ebx);
 loc_44CB1B:
+	if (ecx == 0)
+		nfsCockpitActive = 0; // NFSIISE: set again below if the cockpit camera is used for player 1
 	esi = to32i(dword_4D5C74+ebx); //mov
 	test(to8i(esi+0x1F4), (int8_t)1);
 	if (jz())
@@ -125162,6 +125165,8 @@ Fn(void) Game::_sub_44EB20()
 	movsd();
 	if (nfsCockpitView && byte_4D5C7C[eax * 0x110] == 0)
 	{
+		if (eax == 0)
+			nfsCockpitActive = 1;
 		/* NFSIISE: cockpit view - eye position from the software-rendered version (driver's head) */
 		to32i(esp+4) = 0x4CCC; // height: 0.3 * car height
 		to32i(esp+8) = 0x8000; // 0.5 forward
@@ -186132,7 +186137,7 @@ loc_47B849:
 	esi = (int32_t)(uintptr_t)(esp+0x10); //lea
 	esp -= 4; _sub_46FDA0(); esp += 4; //call
 loc_47B883:
-	if (nfsCockpitView && nfsDashData && to32i(dword_511FD4) == 0 && byte_4D5C7C[0] == 0 && to32i(dword_5128C8) == 0)
+	if (nfsCockpitActive && nfsDashData && to32i(dword_511FD4) == 0 && to32i(dword_5128C8) == 0)
 		ecx = 0; // NFSIISE: cockpit view - the dashboard replaces the HUD (as in the software-rendered version)
 	test(ecx, ecx);
 	if (jz())
