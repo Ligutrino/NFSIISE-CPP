@@ -998,6 +998,13 @@ struct Application : public CPU
 	}
 };
 
+/* NFSIISE: cockpit view (not present in the original 3D-accelerated game).
+ * nfsCockpitView is set by the wrapper from nfs2se.conf. nfsDashData is the game (guest)
+ * address of the decompressed "dashhud/pc/dshNN.qfs" (SHPI) of the player's car, or 0. */
+int32_t nfsCockpitView = 0;
+uint32_t nfsDashData = 0;
+int32_t nfsDashCar = -1;
+
 struct Game : public Application
 {
 	Fn(void) _sub_401080();
@@ -2398,6 +2405,8 @@ struct Game : public Application
 	Fn(void) _sub_47C2B0();
 	Fn(void) _sub_47C3E0();
 	Fn(void) _sub_47C3F0();
+	Fn(void) nfsLoadDash(); /* NFSIISE: cockpit view */
+	Fn(void) nfsFreeDash(); /* NFSIISE: cockpit view */
 	Fn(void) _sub_47CB90();
 	Fn(void) _sub_47CBB0();
 	Fn(void) _sub_47CBF0();
@@ -120452,7 +120461,7 @@ loc_44B475:
 	add(eax, edx);
 	shl(eax, (int32_t)4);
 	cmp(byte_4D5C7C[eax], (int8_t)0);
-	if (jnz())
+	if (jnz() || nfsCockpitView) // NFSIISE: the 3D version always skipped view 0 (cockpit)
 		goto loc_44B48F;
 	eax = edx; //mov
 	esp -= 4; _sub_44B2E0(); esp += 4; //call
@@ -187076,8 +187085,60 @@ loc_47C2A3:
 	pop32(esi);
 	esp += 4; return;
 }
+/* NFSIISE: cockpit view - load the dashboard graphics of the player's car.
+ * Called at the beginning of the HUD loading function with the dashboard index in EAX
+ * (-1 when there is no dashboard, e.g. split screen). Uses the game's own file loader
+ * which also decompresses the file (RefPack or EA Huffman). */
+Fn(void) Game::nfsFreeDash()
+{
+	if (nfsDashData != 0)
+	{
+		const int32_t savedEax = eax, savedEbx = ebx, savedEcx = ecx, savedEdx = edx, savedEsi = esi, savedEdi = edi, savedEbp = ebp;
+		eax = (int32_t)nfsDashData; //mov
+		nfsDashData = 0;
+		nfsDashCar = -1;
+		esp -= 4; _sub_4848FC(); esp += 4; //call
+		eax = savedEax; ebx = savedEbx; ecx = savedEcx; edx = savedEdx; esi = savedEsi; edi = savedEdi; ebp = savedEbp;
+	}
+}
+Fn(void) Game::nfsLoadDash()
+{
+	const int32_t savedEax = eax, savedEbx = ebx, savedEcx = ecx, savedEdx = edx, savedEsi = esi, savedEdi = edi, savedEbp = ebp;
+	const int32_t car = eax;
+
+	nfsFreeDash();
+
+	if (nfsCockpitView && car >= 0 && car < 12 && to32i(dword_511FD4) == 0 && to32i(dword_51349C) != 0)
+	{
+		static char *path = nullptr;
+		if (!path)
+		{
+#ifdef NFS_GUEST_ARENA
+			path = (char *)nfs_guest_malloc(256);
+#else
+			path = (char *)malloc(256);
+#endif
+		}
+		if (path)
+		{
+			snprintf(path, 256, "%sdsh%02d.qfs", (const char *)hptr(to32i(dword_51349C)), car);
+			eax = (int32_t)(uintptr_t)path; //mov
+			edx = 0; //xor
+			esp -= 4; _sub_488058(); esp += 4; //call
+			if (eax != 0)
+			{
+				nfsDashData = (uint32_t)eax;
+				nfsDashCar = car;
+			}
+			fprintf(stderr, "Cockpit: %s %s\n", path, nfsDashData ? "loaded" : "NOT loaded");
+		}
+	}
+
+	eax = savedEax; ebx = savedEbx; ecx = savedEcx; edx = savedEdx; esi = savedEsi; edi = savedEdi; ebp = savedEbp;
+}
 Fn(void) Game::_sub_47C2B0()
 {
+	nfsFreeDash(); // NFSIISE: cockpit view
 	push32(ebx);
 	push32(ecx);
 	push32(edx);
@@ -187204,6 +187265,7 @@ Fn(void) Game::_sub_47C3E0()
 }
 Fn(void) Game::_sub_47C3F0()
 {
+	nfsLoadDash(); // NFSIISE: cockpit view
 	push32(edx);
 	push32(esi);
 	push32(edi);
@@ -254110,3 +254172,9 @@ void *inControlAssignMode = (void *)&_data.inControlAssignMode;
 
 #undef binaryGameVersion
 void *binaryGameVersion = (void *)&_data.binaryGameVersion;
+
+/* NFSIISE: cockpit view */
+#undef byte_4D5C7C
+#undef dword_5128C8
+void *nfsCameraView = (void *)&_data.byte_4D5C7C; // camera view of player 1 (0 = cockpit)
+void *nfsLookBack = (void *)&_bss.dword_5128C8; // look behind flag of player 1
