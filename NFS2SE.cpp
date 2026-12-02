@@ -9,6 +9,7 @@
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio> // NFSIISE: cockpit view (Android NDK)
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
