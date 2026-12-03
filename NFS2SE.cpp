@@ -254218,3 +254218,5 @@ void *nfsHudSpeed = (void *)&_bss.dword_51203C; // speed shown by the HUD (m/s, 
 void *nfsHudSteering = (void *)&_bss.dword_512060; // steering angle
 #undef dword_512038
 void *nfsHudGear = (void *)&_bss.dword_512038; // gear shown by the HUD (player 1): 0 reverse, 1 neutral, 2 first, ...
+#undef dword_540F48
+void *nfsRaceTicks = (void *)&_bss.dword_540F48; // race simulation tick counter, stops in the pause menu
