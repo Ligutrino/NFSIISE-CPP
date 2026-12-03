@@ -1010,6 +1010,7 @@ int32_t nfsCockpitView = 0;
 uint32_t nfsDashData = 0;
 int32_t nfsDashCar = -1;
 int32_t nfsCockpitActive = 0; // cockpit camera in use for player 1 (not paused, not crashed, ...)
+int32_t nfsHudGearIndex = 1; // gear of the car shown by the HUD: 0 reverse, 1 neutral, 2 first, ...
 
 /* NFSIISE: the game's text edit loops (player name, ...) tell the wrapper when the player
  * types, so it can show the system keyboard on Android. */
@@ -131074,6 +131075,7 @@ Fn(void) Game::_sub_4535D0()
 	xor_(edx, edx);
 	dl = to8i(eax+0x2DA); //mov
 	to32i(ebx) = edx; //mov
+	nfsHudGearIndex = (uint8_t)to8i(eax+0x2D9); // NFSIISE: gear for the touch gear lever (index in the ratio table)
 	edx = to32i(eax+0x2B8); //mov
 	to32i(ecx) = edx; //mov
 	ecx = to32i(esp+0xC); //mov
