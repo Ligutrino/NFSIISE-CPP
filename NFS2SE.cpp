@@ -254216,3 +254216,5 @@ void *nfsLookBack = (void *)&_bss.dword_5128C8; // look behind flag of player 1
 void *nfsHudRpm = (void *)&_bss.dword_512030; // RPM shown by the HUD (player 1)
 void *nfsHudSpeed = (void *)&_bss.dword_51203C; // speed shown by the HUD (m/s, 16.16 fixed point)
 void *nfsHudSteering = (void *)&_bss.dword_512060; // steering angle
+#undef dword_512038
+void *nfsHudGear = (void *)&_bss.dword_512038; // gear shown by the HUD (player 1): 0 reverse, 1 neutral, 2 first, ...
