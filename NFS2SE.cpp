@@ -131075,7 +131075,7 @@ Fn(void) Game::_sub_4535D0()
 	xor_(edx, edx);
 	dl = to8i(eax+0x2DA); //mov
 	to32i(ebx) = edx; //mov
-	nfsHudGearIndex = (uint8_t)to8i(eax+0x2D9); // NFSIISE: gear for the touch gear lever (index in the ratio table)
+	nfsHudGearIndex = (uint8_t)to8i(eax+0x2DA); // NFSIISE: current gear for the touch gear lever (0x2D9 is the previous gear)
 	edx = to32i(eax+0x2B8); //mov
 	to32i(ecx) = edx; //mov
 	ecx = to32i(esp+0xC); //mov
